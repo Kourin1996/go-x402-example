@@ -24,7 +24,18 @@ func run(args []string) error {
 
 	switch args[0] {
 	case "server":
-		return server.Run()
+		fs := flag.NewFlagSet("server", flag.ExitOnError)
+
+		cfg := server.Config{}
+
+		fs.StringVar(&cfg.PayTo, "pay-to", "", "Pay To Address")
+		fs.StringVar(&cfg.Port, "port", "8000", "Server Port")
+
+		if err := fs.Parse(args[1:]); err != nil {
+			return fmt.Errorf("failed to parse arguments: %w", err)
+		}
+
+		return server.Run(&cfg)
 	case "client":
 		fs := flag.NewFlagSet("client", flag.ExitOnError)
 
